@@ -100,7 +100,7 @@ const mockTemplates: EmailTemplate[] = [
 ];
 
 const categoryColors = {
-  Newsletter: 'primary',
+  Newsletter: 'default',
   Welcome: 'success',
   Promotional: 'warning',
   Event: 'info',

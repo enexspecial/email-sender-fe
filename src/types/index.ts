@@ -214,7 +214,7 @@ export interface DeviceBreakdown {
 
 // Form validation schemas
 export interface ValidationSchema {
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 // File upload types

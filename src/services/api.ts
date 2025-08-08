@@ -1,12 +1,24 @@
 import { API_BASE_URL, API_ENDPOINTS } from '@/constants';
 import { useAppStore } from '@/store/useAppStore';
-import { ApiResponse, PaginatedResponse } from '@/types';
+import { 
+  ApiResponse, 
+  PaginatedResponse, 
+  User, 
+  Contact, 
+  Campaign, 
+  EmailTemplate,
+  CampaignAnalytics,
+  DashboardStats,
+  ContactFormData,
+  CampaignFormData,
+  TemplateFormData
+} from '@/types';
 
 class ApiError extends Error {
   constructor(
     message: string,
     public status: number,
-    public data?: any
+    public data?: unknown
   ) {
     super(message);
     this.name = 'ApiError';
@@ -60,7 +72,7 @@ class ApiService {
   }
 
   // Auth endpoints
-  async login(email: string, password: string): Promise<ApiResponse<{ user: any; token: string }>> {
+  async login(email: string, password: string): Promise<ApiResponse<{ user: User; token: string }>> {
     return this.request(API_ENDPOINTS.auth.login, {
       method: 'POST',
       body: JSON.stringify({ email, password }),
@@ -72,7 +84,7 @@ class ApiService {
     password: string;
     firstName: string;
     lastName: string;
-  }): Promise<ApiResponse<{ user: any; token: string }>> {
+  }): Promise<ApiResponse<{ user: User; token: string }>> {
     return this.request(API_ENDPOINTS.auth.signup, {
       method: 'POST',
       body: JSON.stringify(userData),
@@ -98,7 +110,7 @@ class ApiService {
     search?: string;
     status?: string;
     tags?: string[];
-  }): Promise<PaginatedResponse<any>> {
+  }): Promise<PaginatedResponse<Contact>> {
     const searchParams = new URLSearchParams();
     if (params) {
       Object.entries(params).forEach(([key, value]) => {
@@ -118,14 +130,14 @@ class ApiService {
     return this.request(endpoint);
   }
 
-  async createContact(contactData: any): Promise<ApiResponse<any>> {
+  async createContact(contactData: ContactFormData): Promise<ApiResponse<Contact>> {
     return this.request(API_ENDPOINTS.contacts.create, {
       method: 'POST',
       body: JSON.stringify(contactData),
     });
   }
 
-  async updateContact(id: string, contactData: any): Promise<ApiResponse<any>> {
+  async updateContact(id: string, contactData: ContactFormData): Promise<ApiResponse<Contact>> {
     return this.request(API_ENDPOINTS.contacts.update(id), {
       method: 'PUT',
       body: JSON.stringify(contactData),
@@ -138,7 +150,7 @@ class ApiService {
     });
   }
 
-  async importContacts(formData: FormData): Promise<ApiResponse<any>> {
+  async importContacts(formData: FormData): Promise<ApiResponse<{ imported: number; errors: string[] }>> {
     return this.request(API_ENDPOINTS.contacts.import, {
       method: 'POST',
       headers: {}, // Let browser set Content-Type for FormData
@@ -148,7 +160,7 @@ class ApiService {
 
   async exportContacts(params?: {
     format?: 'csv' | 'xlsx';
-    filters?: any;
+    filters?: Record<string, unknown>;
   }): Promise<Blob> {
     const searchParams = new URLSearchParams();
     if (params) {
@@ -182,7 +194,7 @@ class ApiService {
     limit?: number;
     search?: string;
     status?: string;
-  }): Promise<PaginatedResponse<any>> {
+  }): Promise<PaginatedResponse<Campaign>> {
     const searchParams = new URLSearchParams();
     if (params) {
       Object.entries(params).forEach(([key, value]) => {
@@ -198,14 +210,14 @@ class ApiService {
     return this.request(endpoint);
   }
 
-  async createCampaign(campaignData: any): Promise<ApiResponse<any>> {
+  async createCampaign(campaignData: CampaignFormData): Promise<ApiResponse<Campaign>> {
     return this.request(API_ENDPOINTS.campaigns.create, {
       method: 'POST',
       body: JSON.stringify(campaignData),
     });
   }
 
-  async updateCampaign(id: string, campaignData: any): Promise<ApiResponse<any>> {
+  async updateCampaign(id: string, campaignData: CampaignFormData): Promise<ApiResponse<Campaign>> {
     return this.request(API_ENDPOINTS.campaigns.update(id), {
       method: 'PUT',
       body: JSON.stringify(campaignData),
@@ -218,31 +230,31 @@ class ApiService {
     });
   }
 
-  async sendCampaign(id: string): Promise<ApiResponse<any>> {
+  async sendCampaign(id: string): Promise<ApiResponse<{ message: string }>> {
     return this.request(API_ENDPOINTS.campaigns.send(id), {
       method: 'POST',
     });
   }
 
-  async pauseCampaign(id: string): Promise<ApiResponse<any>> {
+  async pauseCampaign(id: string): Promise<ApiResponse<{ message: string }>> {
     return this.request(API_ENDPOINTS.campaigns.pause(id), {
       method: 'POST',
     });
   }
 
-  async resumeCampaign(id: string): Promise<ApiResponse<any>> {
+  async resumeCampaign(id: string): Promise<ApiResponse<{ message: string }>> {
     return this.request(API_ENDPOINTS.campaigns.resume(id), {
       method: 'POST',
     });
   }
 
-  async duplicateCampaign(id: string): Promise<ApiResponse<any>> {
+  async duplicateCampaign(id: string): Promise<ApiResponse<Campaign>> {
     return this.request(API_ENDPOINTS.campaigns.duplicate(id), {
       method: 'POST',
     });
   }
 
-  async getCampaignAnalytics(id: string): Promise<ApiResponse<any>> {
+  async getCampaignAnalytics(id: string): Promise<ApiResponse<CampaignAnalytics>> {
     return this.request(API_ENDPOINTS.campaigns.analytics(id));
   }
 
@@ -252,7 +264,7 @@ class ApiService {
     limit?: number;
     search?: string;
     category?: string;
-  }): Promise<PaginatedResponse<any>> {
+  }): Promise<PaginatedResponse<EmailTemplate>> {
     const searchParams = new URLSearchParams();
     if (params) {
       Object.entries(params).forEach(([key, value]) => {
@@ -268,14 +280,14 @@ class ApiService {
     return this.request(endpoint);
   }
 
-  async createTemplate(templateData: any): Promise<ApiResponse<any>> {
+  async createTemplate(templateData: TemplateFormData): Promise<ApiResponse<EmailTemplate>> {
     return this.request(API_ENDPOINTS.templates.create, {
       method: 'POST',
       body: JSON.stringify(templateData),
     });
   }
 
-  async updateTemplate(id: string, templateData: any): Promise<ApiResponse<any>> {
+  async updateTemplate(id: string, templateData: TemplateFormData): Promise<ApiResponse<EmailTemplate>> {
     return this.request(API_ENDPOINTS.templates.update(id), {
       method: 'PUT',
       body: JSON.stringify(templateData),
@@ -288,21 +300,21 @@ class ApiService {
     });
   }
 
-  async duplicateTemplate(id: string): Promise<ApiResponse<any>> {
+  async duplicateTemplate(id: string): Promise<ApiResponse<EmailTemplate>> {
     return this.request(API_ENDPOINTS.templates.duplicate(id), {
       method: 'POST',
     });
   }
 
   // Analytics endpoints
-  async getDashboardStats(): Promise<ApiResponse<any>> {
+  async getDashboardStats(): Promise<ApiResponse<DashboardStats>> {
     return this.request(API_ENDPOINTS.analytics.dashboard);
   }
 
   async getCampaignAnalyticsList(params?: {
     startDate?: string;
     endDate?: string;
-  }): Promise<ApiResponse<any>> {
+  }): Promise<ApiResponse<CampaignAnalytics[]>> {
     const searchParams = new URLSearchParams();
     if (params) {
       Object.entries(params).forEach(([key, value]) => {
@@ -319,11 +331,11 @@ class ApiService {
   }
 
   // User endpoints
-  async getUserProfile(): Promise<ApiResponse<any>> {
+  async getUserProfile(): Promise<ApiResponse<User>> {
     return this.request(API_ENDPOINTS.user.profile);
   }
 
-  async updateUserProfile(profileData: any): Promise<ApiResponse<any>> {
+  async updateUserProfile(profileData: Partial<User>): Promise<ApiResponse<User>> {
     return this.request(API_ENDPOINTS.user.profile, {
       method: 'PUT',
       body: JSON.stringify(profileData),

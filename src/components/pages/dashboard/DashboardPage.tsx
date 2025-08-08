@@ -2,6 +2,7 @@ import React from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
+import { Campaign } from '@/types';
 import { 
   Users, 
   Mail, 
@@ -24,33 +25,62 @@ const mockStats = {
   activeSubscribers: 11890,
 };
 
-const mockRecentCampaigns = [
+const mockRecentCampaigns: Campaign[] = [
   {
     id: '1',
     name: 'Weekly Newsletter #45',
+    subject: 'Weekly Newsletter #45',
+    fromName: 'EmailSender',
+    fromEmail: 'newsletter@emailsender.com',
+    replyTo: 'support@emailsender.com',
+    templateId: 'template-1',
+    recipientLists: ['list-1'],
     status: 'sent',
-    sentAt: '2024-01-15T10:30:00Z',
-    recipients: 2500,
-    opens: 625,
-    clicks: 80,
+    sentAt: new Date('2024-01-15T10:30:00Z'),
+    createdAt: new Date('2024-01-10T10:30:00Z'),
+    totalRecipients: 2500,
+    sentCount: 2500,
+    openCount: 625,
+    clickCount: 80,
+    bounceCount: 25,
+    unsubscribeCount: 5,
   },
   {
     id: '2',
     name: 'Product Launch Announcement',
+    subject: 'Product Launch Announcement',
+    fromName: 'EmailSender',
+    fromEmail: 'newsletter@emailsender.com',
+    replyTo: 'support@emailsender.com',
+    templateId: 'template-2',
+    recipientLists: ['list-2'],
     status: 'sending',
-    sentAt: '2024-01-14T14:00:00Z',
-    recipients: 5000,
-    opens: 1200,
-    clicks: 150,
+    sentAt: new Date('2024-01-14T14:00:00Z'),
+    createdAt: new Date('2024-01-12T14:00:00Z'),
+    totalRecipients: 5000,
+    sentCount: 3000,
+    openCount: 1200,
+    clickCount: 150,
+    bounceCount: 50,
+    unsubscribeCount: 10,
   },
   {
     id: '3',
     name: 'Holiday Promotion',
+    subject: 'Holiday Promotion',
+    fromName: 'EmailSender',
+    fromEmail: 'newsletter@emailsender.com',
+    replyTo: 'support@emailsender.com',
+    templateId: 'template-3',
+    recipientLists: ['list-3'],
     status: 'draft',
-    sentAt: null,
-    recipients: 0,
-    opens: 0,
-    clicks: 0,
+    createdAt: new Date('2024-01-13T09:00:00Z'),
+    totalRecipients: 0,
+    sentCount: 0,
+    openCount: 0,
+    clickCount: 0,
+    bounceCount: 0,
+    unsubscribeCount: 0,
   },
 ];
 
@@ -90,7 +120,7 @@ const StatCard = ({
   </Card>
 );
 
-const CampaignRow = ({ campaign }: { campaign: any }) => {
+const CampaignRow = ({ campaign }: { campaign: Campaign }) => {
   const getStatusBadge = (status: string) => {
     switch (status) {
       case 'sent':
@@ -117,20 +147,20 @@ const CampaignRow = ({ campaign }: { campaign: any }) => {
           {getStatusBadge(campaign.status)}
         </div>
         <p className="text-sm text-gray-500 mt-1">
-          Sent: {formatDate(campaign.sentAt)}
+          Sent: {formatDate(campaign.sentAt?.toISOString() || null)}
         </p>
       </div>
       <div className="flex items-center space-x-6 text-sm">
         <div className="text-center">
-          <div className="font-medium">{campaign.recipients.toLocaleString()}</div>
+          <div className="font-medium">{campaign.totalRecipients?.toLocaleString() || '0'}</div>
           <div className="text-gray-500">Recipients</div>
         </div>
         <div className="text-center">
-          <div className="font-medium">{campaign.opens.toLocaleString()}</div>
+          <div className="font-medium">{campaign.openCount?.toLocaleString() || '0'}</div>
           <div className="text-gray-500">Opens</div>
         </div>
         <div className="text-center">
-          <div className="font-medium">{campaign.clicks.toLocaleString()}</div>
+          <div className="font-medium">{campaign.clickCount?.toLocaleString() || '0'}</div>
           <div className="text-gray-500">Clicks</div>
         </div>
       </div>
@@ -146,7 +176,7 @@ export function DashboardPage() {
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>
           <p className="text-muted-foreground">
-            Welcome back! Here's what's happening with your email campaigns.
+            Welcome back! Here&apos;s what&apos;s happening with your email campaigns.
           </p>
         </div>
         <Button leftIcon={<Plus className="h-4 w-4" />}>

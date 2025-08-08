@@ -23,7 +23,7 @@ export const contactSchema = z.object({
   firstName: z.string().min(1, 'First name is required'),
   lastName: z.string().min(1, 'Last name is required'),
   tags: z.array(z.string()).optional(),
-  customFields: z.record(z.string()).optional(),
+  customFields: z.record(z.string(), z.string()).optional(),
 });
 
 export const bulkImportSchema = z.object({

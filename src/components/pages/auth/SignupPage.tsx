@@ -86,11 +86,11 @@ export function SignupPage() {
       });
       
       router.push('/dashboard');
-    } catch (error: any) {
+    } catch (error: unknown) {
       addNotification({
         type: 'error',
         title: 'Signup Failed',
-        message: error.message || 'Failed to create account. Please try again.',
+        message: error instanceof Error ? error.message : 'Failed to create account. Please try again.',
       });
     } finally {
       setIsLoading(false);
